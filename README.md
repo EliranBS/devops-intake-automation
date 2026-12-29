@@ -50,10 +50,10 @@ Missing, non-string or unparseable `receivedDateTime` values produce
 `received_datetime=None`. Classification can still use the rest of the message.
 The parser keeps the UTC offset of a valid ISO timestamp.
 
-In prose such as `See (https://example.invalid/build/17).`, the extractor
-removes the outer parentheses and any sentence punctuation after them.
-It preserves balanced parentheses within the link. Bare URLs keep their
-trailing punctuation because it can be part of the path or query.
+In prose such as `See ((https://example.invalid/build/17))…`, the extractor
+removes adjacent pairs of outer parentheses and trailing sentence punctuation
+(`.,!?:;…`). It preserves balanced parentheses within the link. Bare URLs
+keep trailing punctuation because it can be part of the path or query.
 
 ## Windows quick start
 

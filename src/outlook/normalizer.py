@@ -27,13 +27,20 @@ def _dt(value: object) -> datetime | None:
 
 
 def _link(match: re.Match[str]) -> str:
-    """Remove a prose wrapper only when the URL has an extra closing parenthesis."""
+    """Trim only closing parentheses paired with adjacent prose wrappers."""
     url = match.group()
-    if match.start() and match.string[match.start() - 1] == "(":
-        candidate = url.rstrip(".,!?:;")
-        if candidate.endswith(")") and candidate.count(")") > candidate.count("("):
-            return candidate[:-1]
-    return url
+    start = match.start()
+    if not start or match.string[start - 1] != "(":
+        return url
+
+    candidate = url.rstrip(".,!?:;…")
+    extra = candidate.count(")") - candidate.count("(")
+    end = len(candidate)
+    while extra > 0 and start and match.string[start - 1] == "(" and candidate[end - 1] == ")":
+        start -= 1
+        end -= 1
+        extra -= 1
+    return candidate[:end] if end < len(candidate) else url
 
 
 def normalize_outlook_message(payload: dict, source_mailbox: str) -> NormalizedEmail:

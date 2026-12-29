@@ -47,3 +47,24 @@ def test_keep_ambiguous_url_endings_and_encoded_delimiters():
         url = "https://example.invalid/" + suffix
         assert normalize_outlook_message({"subject": url}, "demo").links == [url]
         assert normalize_outlook_message({"subject": f"({url})."}, "demo").links == [url]
+
+
+def test_strip_nested_wrappers_without_dropping_url_parentheses():
+    for path in ("x", "job((qa))/17?task=(audit)", "file)", "file%29", "run."):
+        url = "https://example.invalid/" + path
+        payload = {"subject": f"(({url}))", "bodyPreview": f"((({url})))!"}
+        assert normalize_outlook_message(payload, "demo").links == [url]
+
+
+def test_strip_ellipsis_only_after_a_matched_wrapper():
+    url = "https://example.invalid/"
+    for text in (f"({url})…", f"(({url}))…", f"({url})..."):
+        assert normalize_outlook_message({"subject": text}, "demo").links == [url]
+    for text in (f"{url}…", f"{url})…", f"({url}…"):
+        assert normalize_outlook_message({"subject": text}, "demo").links == [text.lstrip("(")]
+
+
+def test_preserve_punctuation_inside_url_or_after_an_unclosed_wrapper():
+    for path in ("build(qa)!", "file)?action=retry", "job(qa)/17#step", "job))#run"):
+        url = "https://example.invalid/" + path
+        assert normalize_outlook_message({"subject": f"({url}"}, "demo").links == [url]
