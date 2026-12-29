@@ -28,6 +28,10 @@ local decisions only. The command requires no credentials, network access,
 or administrator privileges. It creates no Jira tickets or virtual machines.
 This checks sequential replay. Concurrent delivery is outside its scope.
 
+[Trace a synthetic request](docs/fixture-guide.md) to see how the classifier
+chooses a category, why a message becomes an update or a duplicate, and how
+to verify that replay leaves your configured database alone.
+
 ## What is included
 
 - Outlook payload normalization with attachment metadata, recipients, message IDs, conversation IDs, and URL extraction.
