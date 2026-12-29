@@ -17,10 +17,24 @@ def _body(payload: dict) -> str:
     body = (payload.get("body") or {}).get("content") or payload.get("bodyPreview") or ""
     return redact_secrets(unescape(re.sub(r"<[^>]+>", " ", body)))
 
-def _dt(value: str | None) -> datetime | None:
-    if not value:
+def _dt(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value:
         return None
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def _link(match: re.Match[str]) -> str:
+    """Remove a prose wrapper only when the URL has an extra closing parenthesis."""
+    url = match.group()
+    if match.start() and match.string[match.start() - 1] == "(":
+        candidate = url.rstrip(".,!?:;")
+        if candidate.endswith(")") and candidate.count(")") > candidate.count("("):
+            return candidate[:-1]
+    return url
+
 
 def normalize_outlook_message(payload: dict, source_mailbox: str) -> NormalizedEmail:
     subject = payload.get("subject") or ""
@@ -47,6 +61,6 @@ def normalize_outlook_message(payload: dict, source_mailbox: str) -> NormalizedE
         conversation_id=payload.get("conversationId"),
         received_datetime=_dt(payload.get("receivedDateTime")),
         attachments=attachments,
-        links=sorted(set(URL_RE.findall(text_for_links))),
+        links=sorted({_link(match) for match in URL_RE.finditer(text_for_links)}),
         raw=redact_mapping(payload),
     )

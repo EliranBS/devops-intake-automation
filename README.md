@@ -40,6 +40,17 @@ This checks sequential replay. Concurrent delivery is outside its scope.
 - Jenkins, GitHub Actions, GitLab CI, and Azure DevOps enrichment extension points.
 - Structured logging helpers plus secret redaction for common password/token/header patterns.
 
+## Outlook normalization
+
+Missing, non-string or unparseable `receivedDateTime` values produce
+`received_datetime=None`. Classification can still use the rest of the message.
+The parser keeps the UTC offset of a valid ISO timestamp.
+
+In prose such as `See (https://example.invalid/build/17).`, the extractor
+removes the outer parentheses and any sentence punctuation after them.
+It preserves balanced parentheses within the link. Bare URLs keep their
+trailing punctuation because it can be part of the path or query.
+
 ## Windows quick start
 
 Run these commands from Windows PowerShell at the repository root:
