@@ -2,6 +2,32 @@
 
 MVP backend logic for converting Outlook/Microsoft Graph email payloads into structured Jira intake decisions. The default supported local development and operation environment is **Windows with Windows PowerShell**. The Python modules use cross-platform standard library code, but project instructions and scripts are Windows-first.
 
+## Replay one request after a restart
+
+Can a repeated notification create two intake records? Run this check from
+the repository root in Windows PowerShell with Python 3.11 or later.
+
+```powershell
+python -m src.intake.vm_replay
+```
+
+Expected output with the bundled synthetic request
+
+```json
+{"fixture": "vm_request.json", "actions": ["create", "duplicate"], "records": 1, "intake_id": "6d9b3db4344f"}
+```
+
+The first worker classifies the VM request and saves one record. After that
+worker exits, a fresh Python process receives the same request. The command
+fails if the replay does not point to the first record or if the record
+count changes.
+
+Each invocation uses a temporary SQLite database and leaves both the
+default and configured correlation stores untouched. The actions describe
+local decisions only. The command requires no credentials, network access,
+or administrator privileges. It creates no Jira tickets or virtual machines.
+This checks sequential replay. Concurrent delivery is outside its scope.
+
 ## What is included
 
 - Outlook payload normalization with attachment metadata, recipients, message IDs, conversation IDs, and URL extraction.
