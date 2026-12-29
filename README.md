@@ -28,6 +28,10 @@ local decisions only. The command requires no credentials, network access,
 or administrator privileges. It creates no Jira tickets or virtual machines.
 This checks sequential replay. Concurrent delivery is outside its scope.
 
+[Trace a synthetic request](docs/fixture-guide.md) to see how the classifier
+chooses a category, why a message becomes an update or a duplicate, and how
+to verify that replay leaves your configured database alone.
+
 ## What is included
 
 - Outlook payload normalization with attachment metadata, recipients, message IDs, conversation IDs, and URL extraction.
@@ -39,6 +43,17 @@ This checks sequential replay. Concurrent delivery is outside its scope.
 - Auto-reply templates for common lifecycle events.
 - Jenkins, GitHub Actions, GitLab CI, and Azure DevOps enrichment extension points.
 - Structured logging helpers plus secret redaction for common password/token/header patterns.
+
+## Outlook normalization
+
+Missing, non-string or unparseable `receivedDateTime` values produce
+`received_datetime=None`. Classification can still use the rest of the message.
+The parser keeps the UTC offset of a valid ISO timestamp.
+
+In prose such as `See ((https://example.invalid/build/17))…`, the extractor
+removes adjacent pairs of outer parentheses and trailing sentence punctuation
+(`.,!?:;…`). It preserves balanced parentheses within the link. Bare URLs
+keep trailing punctuation because it can be part of the path or query.
 
 ## Windows quick start
 

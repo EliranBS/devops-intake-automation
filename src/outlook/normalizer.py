@@ -17,10 +17,31 @@ def _body(payload: dict) -> str:
     body = (payload.get("body") or {}).get("content") or payload.get("bodyPreview") or ""
     return redact_secrets(unescape(re.sub(r"<[^>]+>", " ", body)))
 
-def _dt(value: str | None) -> datetime | None:
-    if not value:
+def _dt(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value:
         return None
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def _link(match: re.Match[str]) -> str:
+    """Trim only closing parentheses paired with adjacent prose wrappers."""
+    url = match.group()
+    start = match.start()
+    if not start or match.string[start - 1] != "(":
+        return url
+
+    candidate = url.rstrip(".,!?:;…")
+    extra = candidate.count(")") - candidate.count("(")
+    end = len(candidate)
+    while extra > 0 and start and match.string[start - 1] == "(" and candidate[end - 1] == ")":
+        start -= 1
+        end -= 1
+        extra -= 1
+    return candidate[:end] if end < len(candidate) else url
+
 
 def normalize_outlook_message(payload: dict, source_mailbox: str) -> NormalizedEmail:
     subject = payload.get("subject") or ""
@@ -47,6 +68,6 @@ def normalize_outlook_message(payload: dict, source_mailbox: str) -> NormalizedE
         conversation_id=payload.get("conversationId"),
         received_datetime=_dt(payload.get("receivedDateTime")),
         attachments=attachments,
-        links=sorted(set(URL_RE.findall(text_for_links))),
+        links=sorted({_link(match) for match in URL_RE.finditer(text_for_links)}),
         raw=redact_mapping(payload),
     )
