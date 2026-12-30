@@ -86,7 +86,13 @@ Bash scripts are retained only as optional convenience wrappers for non-Windows 
 
 ## Configuration
 
-Copy `config.example.json` and override with environment variables where needed:
+You can run the fixture demo and VM replay without configuring Outlook or Jira.
+The demo uses a sample mailbox for correlation. Setting `OUTLOOK_SOURCE_MAILBOX`
+does not switch mailboxes in either command.
+
+The [configuration loader](src/config/settings.py) accepts a JSON file path
+and reads the following environment overrides. See [Configuration](docs/configuration.md)
+for how the local commands choose their mailbox and database.
 
 ```powershell
 $env:JIRA_BASE_URL = "https://your-domain.atlassian.net"
